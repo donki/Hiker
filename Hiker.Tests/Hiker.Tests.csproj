@@ -1,10 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Pruebas de la logica de Hiker. La app es un unico proyecto MAUI, asi que aqui se ENLAZAN (no se
-    copian) sus ficheros sin interfaz: GPX, filtros del GPS, grabacion, estadisticas de ruta, ajuste
-    al mapa, ajustes y traducciones. Location viene del paquete Microsoft.Maui.Essentials (su parte
-    portable); FileSystem y Preferences los sustituye Shims.cs dentro del espacio Hiker.Services.
+    Pruebas de Hiker. La app es un unico proyecto MAUI, asi que aqui se ENLAZAN (no se copian) sus
+    ficheros: la logica (GPX, filtros del GPS, grabacion, estadisticas de ruta, ajuste al mapa,
+    ajustes, traducciones) y, desde el 2026-11-25, tambien las paginas, el Shell, la App y el
+    arranque (MauiProgram) con sus XAML compilados: las pruebas crean las pantallas de verdad (sin
+    plataforma debajo) y pulsan sus controles. FileSystem y Preferences los sustituye Shims.cs; lo
+    demas de MAUI Essentials que no existe fuera del movil (AppInfo, Launcher, Browser, FilePicker)
+    lo ponen las pruebas con dobles (PageHost.cs).
   -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -12,8 +15,13 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <NoWarn>$(NoWarn);CS1998;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625</NoWarn>
+    <RootNamespace>Hiker.Tests</RootNamespace>
+    <NoWarn>$(NoWarn);CS1998;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625;CS0436</NoWarn>
     <RunSettingsFilePath>$(MSBuildThisFileDirectory)coverage.runsettings</RunSettingsFilePath>
+    <UseMaui>true</UseMaui>
+    <SingleProject>false</SingleProject>
+    <OutputType>Library</OutputType>
+    <EnableDefaultMauiItems>false</EnableDefaultMauiItems>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,11 +36,11 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <!-- Las mismas que usa la app para esta logica (MIT / MS-PL-Apache). -->
-    <PackageReference Include="Microsoft.Maui.Essentials" Version="9.0.21" />
+    <!-- Las mismas que usa la app (MIT). -->
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="CommunityToolkit.Maui" Version="9.1.0" />
     <PackageReference Include="CsvHelper" Version="33.0.1" />
-    <PackageReference Include="Microsoft.Maui.Graphics" Version="9.0.21" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -40,6 +48,9 @@
     <Using Include="Microsoft.Maui.Devices.Sensors" />
     <Using Include="Microsoft.Maui.ApplicationModel" />
     <Using Include="Microsoft.Maui.Graphics" />
+    <!-- Las cunas de Shims.cs ganan a las de MAUI tambien fuera del espacio Hiker.Services. -->
+    <Using Include="Hiker.Services.FileSystem" Alias="FileSystem" />
+    <Using Include="Hiker.Services.Preferences" Alias="Preferences" />
   </ItemGroup>
 
   <ItemGroup>
@@ -47,7 +58,19 @@
     <Compile Include="..\Helpers\*.cs" LinkBase="App\Helpers" />
     <Compile Include="..\Services\*.cs" LinkBase="App\Services" />
     <Compile Include="..\Presenters\*.cs" LinkBase="App\Presenters" />
+    <Compile Include="..\Pages\*.cs" Link="App\Pages\%(Filename)%(Extension)" />
+    <MauiXaml Include="..\Pages\*.xaml" Link="App\Pages\%(Filename)%(Extension)" />
+    <Compile Include="..\App.xaml.cs" Link="App\App.xaml.cs" />
+    <MauiXaml Include="..\App.xaml" Link="App.xaml" />
+    <Compile Include="..\AppShell.xaml.cs" Link="App\AppShell.xaml.cs" />
+    <MauiXaml Include="..\AppShell.xaml" Link="App\AppShell.xaml" />
+    <Compile Include="..\MauiProgram.cs" Link="App\MauiProgram.cs" />
+    <MauiXaml Include="..\Resources\Styles\*.xaml" Link="Resources\Styles\%(Filename)%(Extension)" />
+    <Compile Include="..\..\..\Shared\ModernDialog.cs" Link="Shared\ModernDialog.cs" />
+    <Compile Include="..\..\..\Shared\CrashGuard.cs" Link="Shared\CrashGuard.cs" />
+    <Compile Include="..\..\..\Shared\AuthorNotes.cs" Link="Shared\AuthorNotes.cs" />
     <None Include="..\Ruta_Cortijo.gpx" Link="Ruta_Cortijo.gpx" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Resources\Raw\map.html" Link="map.html" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="..\Resources\Translations.csv" LogicalName="Hiker.Resources.Translations.csv" Link="App\Translations.csv" />
   </ItemGroup>
 

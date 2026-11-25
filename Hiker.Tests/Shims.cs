@@ -7,6 +7,10 @@ internal static class FileSystem
 {
     public static string AppDataDirectory { get; set; } =
         Path.Combine(Path.GetTempPath(), "hiker-tests-" + Environment.ProcessId);
+
+    /// <summary>Los ficheros del paquete (Resources/Raw) van junto al ensamblado de pruebas.</summary>
+    public static Task<Stream> OpenAppPackageFileAsync(string filename) =>
+        Task.FromResult<Stream>(File.OpenRead(Path.Combine(AppContext.BaseDirectory, filename)));
 }
 
 internal static class Preferences

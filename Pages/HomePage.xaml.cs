@@ -15,7 +15,7 @@ public partial class HomePage : ContentPage, IHomeView, IMapBridge
     public HomePage()
     {
         InitializeComponent();
-        _presenter = new HomePresenter(this, this, new ModernDialogs(this), new MauiUiThread(), L,
+        _presenter = new HomePresenter(this, this, new ModernDialogs(this), new MauiUiThread(Dispatcher), L,
             () => FileSystem.OpenAppPackageFileAsync("map.html"));
         _ = _presenter.InitializeMapAsync();
     }

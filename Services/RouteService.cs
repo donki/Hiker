@@ -101,24 +101,6 @@ namespace Hiker.Services
             return gpxFile;
         }
 
-        private async Task<RouteData?> ProcessGpxData(MemoryStream gpxContent)
-        {
-            try
-            {
-
-
-                var gpxFile = GPXFileHelper.FromStream(gpxContent);
-                return await ProcessData(gpxFile);
-
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error al procesar el archivo GPX: {ex.Message}");
-            }
-            return null;
-
-        }
-
         private async Task<RouteData?> ProcessGpxData(string gpxContent)
         {
             try

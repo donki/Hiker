@@ -555,6 +555,31 @@ public class HomePresenterTests : IDisposable
     }
 
     [Fact]
+    public async Task UnaRutaAbiertaAntesDeQueElMapaEsteListoSePintaCuandoLoEsta()
+    {
+        // Fallo real (2026-11-25): abrir una ruta desde Rutas con el mapa aun cargando la daba por
+        // cargada (se borraba la pendiente) y no se pintaba nunca.
+        await _routes.SaveRouteAsync([P(40, -3), P(40.009, -3, 600)], "Pronto");
+        RouteService.PendingRouteToLoad = "Pronto";
+        HomePresenter? presenter = null;
+        var waits = 0;
+        presenter = new HomePresenter(_view, _map, _dialogs, new InlineUi(), p => p,
+            () => Task.FromResult<Stream>(new MemoryStream(Encoding.UTF8.GetBytes("<html>mapa</html>"))),
+            async _ =>
+            {
+                // El mapa termina de cargar mientras la pantalla espera por el.
+                if (++waits == 3)
+                    await presenter!.InitializeMapAsync();
+            });
+
+        await presenter.OnAppearingAsync(Services());
+
+        Assert.True(presenter.MapReady);
+        Assert.Contains(_map.Scripts, s => s.StartsWith("drawRoute([[40,-3],[40.009,-3]"));
+        Assert.True(_view.FollowVisible);
+    }
+
+    [Fact]
     public async Task SinMapaListoORutaVaciaNoSePintaNada()
     {
         RouteService.PendingRouteToLoad = "No existe";

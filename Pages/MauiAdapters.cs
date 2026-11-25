@@ -18,9 +18,21 @@ public sealed class ModernDialogs(Page page) : IUserDialogs
         SocShared.ModernDialog.PromptAsync(page, title, message, accept, cancel);
 }
 
-public sealed class MauiUiThread : IUiThread
+/// <summary>
+/// El hilo de la interfaz, con el Dispatcher de la pagina. Hace lo mismo que
+/// MainThread.BeginInvokeOnMainThread (si ya se esta en el hilo de la interfaz, en el acto; si no,
+/// a su cola), pero con el Dispatcher, que tambien existe fuera del movil (pruebas).
+/// </summary>
+public sealed class MauiUiThread(IDispatcher dispatcher) : IUiThread
 {
-    public void Post(Func<Task> action) => MainThread.BeginInvokeOnMainThread(async () => await action());
+    public void Post(Func<Task> action)
+    {
+        Action run = async () => await action();
+        if (dispatcher.IsDispatchRequired)
+            dispatcher.Dispatch(run);
+        else
+            run();
+    }
 }
 
 /// <summary>Navegacion con Shell; la ficha de una ruta se apila encima de Rutas.</summary>

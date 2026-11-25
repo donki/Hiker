@@ -44,32 +44,36 @@ dotnet build -t:Run -f net9.0-android36.0
 
 ## Pruebas
 
-176 pruebas (xUnit, `Hiker.Tests`), todas pasan; el banco tarda menos de 1 s (sin contar la
-compilación). Medido el 2026-10-01:
+219 pruebas (xUnit, `Hiker.Tests`, net10.0), todas pasan; el banco tarda unos 16 s con
+cobertura (`dotnet test --no-build`; unos 10 s sin ella), sin contar la compilación. Medido el
+2026-11-25:
 
-- **Cobertura de lo instrumentado: 97 %** de las líneas de los ficheros de la app que compila el
-  banco: GPX, filtros del GPS, grabación y su diario, estadísticas y ficha de ruta, guardar, listar,
-  importar y borrar rutas, ajuste al mapa, seguir una ruta, ubicación en vivo, la lógica de cada
-  pantalla (`Presenters/`: mapa, Rutas, ficha, menú lateral, Configuración y Acerca de),
-  comprobación de versión, registro de servicios y traducciones.
-- **Cobertura sobre toda la app: 79 %** (2072 de 2612 líneas ejecutables de C#). Se cuentan las
-  líneas que mide coverlet en lo que compila el banco y, en el resto, las líneas con código (sin
-  llaves solas, `using` ni comentarios); con el método anterior, que contaba todas las líneas no
-  vacías, la 2026.09.30.00 salía con un 25 % (37 % con el nuevo). **Mínimo de la constitución:
-  90 %**; lo que falta (el servicio en primer plano y `MainActivity` de Android, y el enlace fino
-  de las páginas y del menú con MAUI) y el plan para llegar están en `02-TAREAS-Hiker.md`.
+- **Cobertura sobre toda la app: 90,5 %** (2400 de 2653 líneas ejecutables de C#; mínimo de la
+  constitución, General 8.6: 90 %). Cuenta solo código ejecutable con el script común
+  `Mobile/Shared/cobertura-app.py`: las líneas que mide coverlet en lo que compila el banco y, en
+  lo que no compila (`Platforms/Android`: servicio en primer plano, `MainActivity`), una
+  estimación que cuenta como no cubierta.
+- **Cobertura de lo que compila el banco: 97,9 %** (2400 de 2452): GPX, filtros del GPS, grabación
+  y su diario, estadísticas y ficha de ruta, guardar, listar, importar y borrar rutas, ajuste al
+  mapa, seguir una ruta, ubicación en vivo, la lógica de cada pantalla (`Presenters/`), las
+  propias pantallas (`Pages/`), el menú lateral (`AppShell`), la App y el arranque
+  (`MauiProgram`), comprobación de versión, registro de servicios y traducciones.
 
-Sin red ni móvil: Overpass es un servidor falso, `FileSystem`/`Preferences` se sustituyen en
+Sin red ni móvil: las pantallas, el Shell y la App se crean de verdad (XAML compilado) sin
+plataforma debajo (`Hiker.Tests/PageHost.cs`: Dispatcher que ejecuta en el acto, gestor de
+animaciones para los diálogos, un WebView de prueba que contesta al mapa y dobles de lo que MAUI
+Essentials no tiene fuera del móvil: versión, plataforma, correo, navegador y selector de
+ficheros). Overpass es un servidor falso, `FileSystem`/`Preferences` se sustituyen en
 `Hiker.Tests/Shims.cs` y el GPS, la brújula, las preferencias, el servicio en primer plano y los
-diálogos son dobles (`Hiker.Tests/Fakes.cs`). Las pruebas encontraron cuatro fallos: el Kalman no
+diálogos son dobles (`Hiker.Tests/Fakes.cs`). Las pruebas encontraron cinco fallos: el Kalman no
 suavizaba y los GPX decían `utf-16` (corregidos en la 2026.09.30.00); la hora de los puntos se
-guardaba sin zona y cerrar el servicio de ubicación no paraba el GPS (en la 2026.10.01.00).
+guardaba sin zona y cerrar el servicio de ubicación no paraba el GPS (en la 2026.10.01.00); y una
+ruta abierta con el mapa aún cargando no se pintaba (2026-11-25, sin publicar).
 
 ```powershell
-dotnet test Hiker.Tests
-# con cobertura (ReportGenerator es herramienta local: dotnet tool restore)
-dotnet test Hiker.Tests --collect:"XPlat Code Coverage" --results-directory cov
-dotnet reportgenerator -reports:cov/*/coverage.cobertura.xml -targetdir:cov/rep -reporttypes:TextSummary
+dotnet test Hiker.Tests -m:1
+# con cobertura y la cifra de toda la app (ReportGenerator es herramienta local: dotnet tool restore)
+pwsh Hiker.Tests/cobertura.ps1
 ```
 
 ## Build y firma

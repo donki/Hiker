@@ -1,5 +1,24 @@
 # Changelog
 
+## Sin publicar (2026-11-25)
+- **Corregido: una ruta abierta desde Rutas con el mapa aún cargando no se pintaba.** Si se abría
+  una ruta (o «Ver en el mapa» desde su ficha) antes de que el mapa terminara de cargar, por
+  ejemplo nada más abrir la app, la ruta se daba por cargada y el mapa se quedaba vacío y sin
+  barra de seguimiento. Ahora se espera a que el mapa esté listo, como ya se hacía con el centrado
+  inicial. Lo encontró la prueba nueva de la pantalla `Abrir_una_ruta_la_lleva_al_mapa`; lo fija
+  `UnaRutaAbiertaAntesDeQueElMapaEsteListoSePintaCuandoLoEsta`.
+- **Cobertura de toda la app: 77,8 % → 90,5 %** (constitución General 8.6; solo código ejecutable,
+  script común `Mobile/Shared/cobertura-app.py`). El banco crea ahora las pantallas, el menú
+  lateral, la App y el arranque de verdad (XAML compilado, sin plataforma debajo) y pulsa sus
+  controles: 219 pruebas. Script nuevo `Hiker.Tests/cobertura.ps1`.
+- El paso al hilo de la interfaz de lo que llega del GPS y de la brújula (`MauiUiThread`) usa el
+  Dispatcher de la pantalla en vez de `MainThread`, con el mismo comportamiento (en el hilo de la
+  interfaz, en el acto; desde otro hilo, a su cola); así se puede probar fuera del móvil.
+- Fuera código muerto: una sobrecarga de `RouteService.ProcessGpxData` (desde un `MemoryStream`)
+  que no se llamaba nunca.
+- *EN:* Fixed: a route opened from Routes while the map was still loading was never drawn.
+  Whole-app coverage 77.8 % → 90.5 % (219 tests; the pages, Shell, App and startup are now tested).
+
 ## 2026.10.25.0 (2026102500)
 - **Corregido: tocar fuera del diálogo tiraba la ruta.** Las preguntas «¿Guardar la ruta?» y
   «¿Recuperar la grabación?» se cerraban con un toque fuera, que contaba como «Descartar». Ahora

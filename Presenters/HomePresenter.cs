@@ -410,6 +410,10 @@ public sealed class HomePresenter
         try
         {
             var points = await _services.Routes.LoadRouteLocationsAsync(name);
+            // Si se abrio la ruta antes de que el mapa terminara de cargar (recien abierta la app),
+            // se espera a que este listo: antes la ruta se daba por cargada y no se pintaba.
+            for (var i = 0; i < 100 && !MapReady && points.Count > 0; i++)
+                await _delay(150);
             if (!MapReady || points.Count == 0)
                 return;
 

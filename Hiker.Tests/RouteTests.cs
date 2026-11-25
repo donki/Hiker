@@ -77,6 +77,20 @@ public class RouteTests : IDisposable
     }
 
     [Fact]
+    public async Task UnaPistaSinPuntosNoTieneDistanciaNiDuracion()
+    {
+        // Sin horas de inicio y fin, la duracion se estima con la distancia y la velocidad maxima.
+        var gpx = new GPXFileHelper { Tracks = { new Track { Name = "Vacia", Segments = { new TrackSegment() } } } }.ToXML();
+
+        var data = await Service().SetRoute(gpx);
+
+        Assert.Equal("Vacia", data.routeName);
+        Assert.Equal(0, data.totalDistance);
+        Assert.Equal(TimeSpan.Zero, data.estimatedTime);
+        Assert.Empty(data.elevationData);
+    }
+
+    [Fact]
     public async Task GrabarUnaRutaEnGpxYVolverALeerla()
     {
         var service = Service();
