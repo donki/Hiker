@@ -1,6 +1,20 @@
 # Changelog
 
-## Sin publicar (2026-11-25)
+## 2026.12.13.00 (2026121300)
+- **Código DEX reducido con R8** (aviso de Google Play del 2026-12-10: más de 10 MB de DEX sin
+  optimizar, plazo 15-2-2027): `AndroidLinkTool=r8` en Release y reglas propias en
+  `Platforms/Android/proguard.cfg`. El DEX pasa de 15,2 MB a 8,1 MB. Para ello `AndroidLinkMode`
+  pasa de `None` a `SdkOnly` (solo recorta el SDK de .NET, nunca el código de la app): con `None`
+  no se generan las reglas que conservan las clases Java enlazadas y R8 quitaba
+  `com.microsoft.maui.PlatformInterop` (la app se cerraba al abrirse).
+- **Pantalla en horizontal**: fuera el `android:screenOrientation="portrait"` del manifiesto (aviso
+  de Play sobre orientación bloqueada en pantallas grandes). La actividad ya declaraba los cambios
+  de configuración, así que el mapa no se recarga al girar.
+- El paquete lleva también 32 bits (`armeabi-v7a`), para los móviles con Android de 32 bits.
+- Probada en un móvil real con Android 16, en vertical y horizontal (permiso de ubicación, mapa con
+  posición, importar un GPX, ficha con perfil de desnivel, ruta en el mapa con seguimiento,
+  configuración y cambio de idioma): sin cierres.
+- Incluye lo que estaba sin publicar desde el 2026-11-25:
 - **Corregido: una ruta abierta desde Rutas con el mapa aún cargando no se pintaba.** Si se abría
   una ruta (o «Ver en el mapa» desde su ficha) antes de que el mapa terminara de cargar, por
   ejemplo nada más abrir la app, la ruta se daba por cargada y el mapa se quedaba vacío y sin

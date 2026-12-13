@@ -33,8 +33,8 @@
     <!-- Versions: ApplicationVersion debe ser entero incremental (constitucion seccion 6).
          Convencion: yyyyMMddR (R=rev del dia, empieza en 0). Mantener en sincronia con
          ApplicationDisplayVersion antes de cada publicacion. -->
-    <ApplicationDisplayVersion>2026.10.25.0</ApplicationDisplayVersion>
-    <ApplicationVersion>2026102500</ApplicationVersion>
+    <ApplicationDisplayVersion>2026.12.13.00</ApplicationDisplayVersion>
+    <ApplicationVersion>2026121300</ApplicationVersion>
 
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
@@ -112,8 +112,11 @@
     <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
   </PropertyGroup>
 
+  <!-- SdkOnly: recorta solo el SDK de .NET (nunca el código de la app) y genera las reglas que R8
+       necesita para conservar las clases Java enlazadas; con None, R8 quitaba
+       com.microsoft.maui.PlatformInterop y la app se cerraba al abrirse. -->
   <PropertyGroup>
-    <AndroidLinkMode>None</AndroidLinkMode>
+    <AndroidLinkMode>SdkOnly</AndroidLinkMode>
   </PropertyGroup>
 
   <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
@@ -144,4 +147,18 @@
   </ItemGroup>
 
   <Import Project="..\..\Shared\signing.props" />
+	<!-- R8 reduce y ofusca el DEX (aviso de Play del 2026-12-10: >10 MB sin optimizar). Las clases
+	     puente de .NET (crc64...) se conservan solas; lo que haga falta por reflexion va en
+	     Platforms\Android\proguard.cfg. -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<AndroidLinkTool>r8</AndroidLinkTool>
+	</PropertyGroup>
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<ProguardConfiguration Include="Platforms\Android\proguard.cfg" />
+	</ItemGroup>
+
+	<!-- 32 bits también (armeabi-v7a): sin esto .NET 10 solo empaqueta arm64/x64. -->
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
+	</PropertyGroup>
 </Project>
