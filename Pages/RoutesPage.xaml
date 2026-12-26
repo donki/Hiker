@@ -30,8 +30,9 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <Border Style="{StaticResource Card}" Margin="5">
-                        <Grid Padding="14" ColumnDefinitions="*,Auto,Auto,Auto">
-                            <VerticalStackLayout Grid.Column="0">
+                        <!-- Los botones, en su propia fila: con cuatro al lado, el nombre se quedaba sin sitio. -->
+                        <Grid Padding="14" RowDefinitions="Auto,Auto" RowSpacing="8">
+                            <VerticalStackLayout Grid.Row="0">
                                 <Label Text="{Binding Name}"
                                        Style="{StaticResource BodyText}"
                                        FontSize="16"
@@ -42,31 +43,37 @@
                                        Style="{StaticResource HintText}" />
                             </VerticalStackLayout>
 
-                            <!-- Ficha de la ruta: distancia, desniveles, tiempos y perfil. -->
-                            <Button Grid.Column="1"
-                                    ImageSource="info.png"
+                            <HorizontalStackLayout Grid.Row="1" HorizontalOptions="End" Spacing="10">
+                            <!-- Cambiar el nombre. -->
+                            <Button ImageSource="ic_edit.png"
                                     BackgroundColor="{StaticResource Primary}"
                                     WidthRequest="40"
                                     HeightRequest="40"
                                     CornerRadius="20"
                                     Padding="0"
-                                    Margin="5,0"
+                                    Command="{Binding Source={x:Reference routesCollectionView}, Path=BindingContext.RenameRouteCommand}"
+                                    CommandParameter="{Binding .}" />
+
+                            <!-- Ficha de la ruta: distancia, desniveles, tiempos y perfil. -->
+                            <Button ImageSource="info.png"
+                                    BackgroundColor="{StaticResource Primary}"
+                                    WidthRequest="40"
+                                    HeightRequest="40"
+                                    CornerRadius="20"
+                                    Padding="0"
                                     Command="{Binding Source={x:Reference routesCollectionView}, Path=BindingContext.InfoRouteCommand}"
                                     CommandParameter="{Binding .}" />
 
-                            <Button Grid.Column="2"
-                                    ImageSource="location.png"
+                            <Button ImageSource="location.png"
                                     BackgroundColor="{StaticResource Primary}"
                                     WidthRequest="40"
                                     HeightRequest="40"
                                     CornerRadius="20"
                                     Padding="0"
-                                    Margin="5,0"
                                     Command="{Binding Source={x:Reference routesCollectionView}, Path=BindingContext.LoadRouteCommand}"
                                     CommandParameter="{Binding .}" />
 
-                            <Button Grid.Column="3"
-                                    ImageSource="ic_trash.png"
+                            <Button ImageSource="ic_trash.png"
                                     BackgroundColor="{StaticResource Danger}"
                                     WidthRequest="40"
                                     HeightRequest="40"
@@ -74,6 +81,7 @@
                                     Padding="0"
                                     Command="{Binding Source={x:Reference routesCollectionView}, Path=BindingContext.DeleteRouteCommand}"
                                     CommandParameter="{Binding .}" />
+                            </HorizontalStackLayout>
                         </Grid>
                     </Border>
                 </DataTemplate>

@@ -44,7 +44,7 @@ dotnet build -t:Run -f net9.0-android36.0
 
 ## Pruebas
 
-219 pruebas (xUnit, `Hiker.Tests`, net10.0), todas pasan; el banco tarda unos 16 s con
+223 pruebas (xUnit, `Hiker.Tests`, net10.0), todas pasan; el banco tarda unos 16 s con
 cobertura (`dotnet test --no-build`; unos 10 s sin ella), sin contar la compilación. Medido el
 2026-11-25:
 

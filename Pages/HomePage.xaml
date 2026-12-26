@@ -125,6 +125,75 @@
             </Grid>
         </Border>
 
+        <!-- Seguir y Rumbo, los mismos interruptores del menu lateral, a mano en el mapa. Se ven
+             pequeños (34) para no tapar el mapa, pero se tocan en 48. Encendido, indigo; apagado,
+             gris. Por debajo de la barra de grabacion, que ocupa la parte de arriba. -->
+        <Grid x:Name="followModeToggle"
+              ZIndex="10"
+              WidthRequest="48"
+              HeightRequest="48"
+              VerticalOptions="Start"
+              HorizontalOptions="Start"
+              Margin="6,72,0,0">
+            <Border x:Name="followModeCircle"
+                    WidthRequest="34"
+                    HeightRequest="34"
+                    StrokeThickness="0"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    BackgroundColor="{StaticResource Primary}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="17" />
+                </Border.StrokeShape>
+                <Image Source="ic_follow.png"
+                       WidthRequest="18"
+                       HeightRequest="18"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+            </Border>
+            <Button x:Name="followModeButton"
+                    BackgroundColor="Transparent"
+                    BorderWidth="0"
+                    CornerRadius="24"
+                    WidthRequest="48"
+                    HeightRequest="48"
+                    Padding="0"
+                    Clicked="OnFollowModeClicked" />
+        </Grid>
+
+        <Grid x:Name="headingModeToggle"
+              ZIndex="10"
+              WidthRequest="48"
+              HeightRequest="48"
+              VerticalOptions="Start"
+              HorizontalOptions="Start"
+              Margin="6,112,0,0">
+            <Border x:Name="headingModeCircle"
+                    WidthRequest="34"
+                    HeightRequest="34"
+                    StrokeThickness="0"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    BackgroundColor="{StaticResource Primary}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="17" />
+                </Border.StrokeShape>
+                <Image Source="ic_heading.png"
+                       WidthRequest="18"
+                       HeightRequest="18"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+            </Border>
+            <Button x:Name="headingModeButton"
+                    BackgroundColor="Transparent"
+                    BorderWidth="0"
+                    CornerRadius="24"
+                    WidthRequest="48"
+                    HeightRequest="48"
+                    Padding="0"
+                    Clicked="OnHeadingModeClicked" />
+        </Grid>
+
         <!-- Seguimiento de la ruta cargada. Solo aparece cuando hay una ruta en el mapa: dice a
              que distancia estas del trazado y cuanto te queda, y se pone en rojo si te sales. -->
         <Border x:Name="followBar"

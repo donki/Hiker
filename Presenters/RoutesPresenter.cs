@@ -107,6 +107,35 @@ public sealed class RoutesPresenter
         await _navigator.ShowRouteInfoAsync(route.Name);
     }
 
+    /// <summary>Cambia el nombre de la ruta. Un nombre vacio o repetido se avisa y no cambia nada.</summary>
+    public async Task RenameAsync(RouteInfo route)
+    {
+        try
+        {
+            var name = await _dialogs.PromptAsync(L("Cambiar el nombre"), L("Nombre de la ruta:"),
+                L("Guardar"), L("Cancelar"), route.Name);
+            if (name is null)
+                return;
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                await _dialogs.AlertAsync(L("Aviso"), L("Escribe un nombre para la ruta."), "OK");
+                return;
+            }
+
+            if (RouteService.RenameRoute(route.Name, name) != route.Name)
+                await LoadAsync();
+        }
+        catch (RouteNameTakenException)
+        {
+            await _dialogs.AlertAsync(L("Aviso"), L("Ya hay una ruta con ese nombre. Elige otro."), "OK");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error renombrando la ruta: {ex}");
+            await _dialogs.AlertAsync(L("Error"), L("No se pudo cambiar el nombre de la ruta. Prueba con otro más corto."), "OK");
+        }
+    }
+
     public async Task DeleteAsync(RouteInfo route)
     {
         try

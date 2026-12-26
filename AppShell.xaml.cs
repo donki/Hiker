@@ -81,6 +81,13 @@ public partial class AppShell : Shell
         (await ShowHomeAsync())?.SetHeadingUp(enabled);
     }
 
+    /// <summary>Seguir o Rumbo se han cambiado con los botones del mapa: el menu dice lo mismo.</summary>
+    public void SetMapModes(bool follow, bool heading)
+    {
+        _presenter.SetMapModes(follow, heading);
+        (FollowLabel.Text, HeadingLabel.Text) = (_presenter.FollowText, _presenter.HeadingText);
+    }
+
     private async Task<HomePage?> ShowHomeAsync()
     {
         FlyoutIsPresented = false;

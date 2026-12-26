@@ -57,6 +57,9 @@ public sealed class ShellPresenter
     public bool ToggleFollow() => FollowEnabled = !FollowEnabled;
     public bool ToggleHeading() => HeadingEnabled = !HeadingEnabled;
 
+    /// <summary>Lo que se ha dejado puesto con los botones del mapa.</summary>
+    public void SetMapModes(bool follow, bool heading) => (FollowEnabled, HeadingEnabled) = (follow, heading);
+
     /// <summary>Titulo y explicacion del icono (i) de una accion del submenu del mapa.</summary>
     public (string Title, string Message) InfoFor(string action) =>
         Info.TryGetValue(action, out var info) ? (L(info.Title), L(info.Message)) : (action, string.Empty);

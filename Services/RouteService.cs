@@ -4,6 +4,9 @@ using System.Text;
 
 namespace Hiker.Services
 {
+    /// <summary>Ya hay una ruta guardada con ese nombre.</summary>
+    public sealed class RouteNameTakenException : Exception;
+
     public class RouteService
     {
 
@@ -322,6 +325,29 @@ namespace Hiker.Services
             DateTimeKind.Unspecified => new DateTimeOffset(DateTime.SpecifyKind(time, DateTimeKind.Utc)),
             _ => new DateTimeOffset(time),
         };
+
+        /// <summary>
+        /// Cambia el nombre de una ruta guardada (el de su fichero; el recorrido y la fecha no se
+        /// tocan) y devuelve el que ha quedado, sin los caracteres que un fichero no admite.
+        /// </summary>
+        /// <exception cref="RouteNameTakenException">Ya hay otra ruta con ese nombre.</exception>
+        public static string RenameRoute(string routeName, string newName)
+        {
+            var from = RoutePath(routeName);
+            var to = RoutePath(newName.Trim());
+            var result = Path.GetFileNameWithoutExtension(to);
+            if (from == to)
+                return result;
+
+            // Solo cambian mayusculas y minusculas: donde el disco no las distingue, es el mismo fichero.
+            if (File.Exists(to) && !string.Equals(from, to, StringComparison.OrdinalIgnoreCase))
+                throw new RouteNameTakenException();
+
+            File.Move(from, to);
+            if (PendingRouteToLoad == routeName)
+                PendingRouteToLoad = result;
+            return result;
+        }
 
         public async Task DeleteRouteAsync(string routeName)
         {

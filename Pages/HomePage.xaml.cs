@@ -17,6 +17,7 @@ public partial class HomePage : ContentPage, IHomeView, IMapBridge
         InitializeComponent();
         _presenter = new HomePresenter(this, this, new ModernDialogs(this), new MauiUiThread(Dispatcher), L,
             () => FileSystem.OpenAppPackageFileAsync("map.html"));
+        ShowMapModes();
         _ = _presenter.InitializeMapAsync();
     }
 
@@ -35,6 +36,7 @@ public partial class HomePage : ContentPage, IHomeView, IMapBridge
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        ShowMapModes();   // el idioma pudo cambiar en Configuracion
         await _presenter.OnAppearingAsync(HomeServices.From(Handler?.MauiContext?.Services ?? Services));
     }
 
@@ -46,8 +48,43 @@ public partial class HomePage : ContentPage, IHomeView, IMapBridge
 
     // Lo que llega del menu lateral (AppShell).
     public void RunMapAction(string action) => _ = _presenter.RunMapActionAsync(action);
-    public void SetFollow(bool enabled) => _ = _presenter.SetFollowAsync(enabled);
-    public void SetHeadingUp(bool enabled) => _ = _presenter.SetHeadingUpAsync(enabled);
+    public void SetFollow(bool enabled)
+    {
+        _ = _presenter.SetFollowAsync(enabled);
+        ShowMapModes();
+    }
+
+    public void SetHeadingUp(bool enabled)
+    {
+        _ = _presenter.SetHeadingUpAsync(enabled);
+        ShowMapModes();
+    }
+
+    private void OnFollowModeClicked(object sender, EventArgs e)
+    {
+        SetFollow(!_presenter.FollowMode);
+        (Shell.Current as AppShell)?.SetMapModes(_presenter.FollowMode, _presenter.HeadingUp);
+    }
+
+    private void OnHeadingModeClicked(object sender, EventArgs e)
+    {
+        SetHeadingUp(!_presenter.HeadingUp);
+        (Shell.Current as AppShell)?.SetMapModes(_presenter.FollowMode, _presenter.HeadingUp);
+    }
+
+    /// <summary>Pinta los dos botones pequeños del mapa segun esten encendidos o no.</summary>
+    private void ShowMapModes()
+    {
+        Paint(followModeCircle, followModeButton, _presenter.FollowMode, "Seguir: Sí", "Seguir: No");
+        Paint(headingModeCircle, headingModeButton, _presenter.HeadingUp, "Rumbo: Sí", "Rumbo: No");
+
+        void Paint(Border circle, Button button, bool on, string onText, string offText)
+        {
+            circle.BackgroundColor = (Color)Application.Current!.Resources[on ? "Primary" : "TextSecondaryLight"];
+            circle.Opacity = on ? 1 : 0.65;
+            SemanticProperties.SetDescription(button, L(on ? onText : offText));
+        }
+    }
 
     private async void OnGpsButtonClicked(object sender, EventArgs e) => await _presenter.CenterOnMeAsync();
     private async void OnStartTrackingClicked(object sender, EventArgs e) => await _presenter.StartTrackingAsync();

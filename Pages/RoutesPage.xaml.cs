@@ -14,6 +14,7 @@ public partial class RoutesPage : ContentPage
     public ICommand LoadRouteCommand { get; }
     public ICommand DeleteRouteCommand { get; }
     public ICommand InfoRouteCommand { get; }
+    public ICommand RenameRouteCommand { get; }
 
     public RoutesPage()
     {
@@ -26,6 +27,8 @@ public partial class RoutesPage : ContentPage
         LoadRouteCommand = new Command<RouteInfo>(async r => await _presenter.OpenOnMapAsync(r));
         DeleteRouteCommand = new Command<RouteInfo>(async r => await _presenter.DeleteAsync(r));
         InfoRouteCommand = new Command<RouteInfo>(async r => await _presenter.ShowInfoAsync(r));
+
+        RenameRouteCommand = new Command<RouteInfo>(async r => await _presenter.RenameAsync(r));
 
         routesCollectionView.ItemsSource = Routes;
         BindingContext = this;

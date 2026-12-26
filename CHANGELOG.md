@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12.26.00 (2026122600)
+- **Seguir y Rumbo, en el mapa**: dos botones pequeños a la izquierda, bajo la barra de grabación.
+  En índigo están encendidos y en gris, apagados. El menú lateral sigue teniéndolos y los dos sitios
+  dicen siempre lo mismo.
+- **Cambiar el nombre de una ruta**: botón del lápiz en cada ruta de la lista. No toca el recorrido ni
+  la fecha, no pisa otra ruta con el mismo nombre y avisa si el nombre está vacío. Los botones de cada
+  ruta pasan a su propia fila para que el nombre tenga sitio.
+- *EN:* Follow and Heading as two small buttons on the map; routes can be renamed from the list.
+
 ## 2026.12.13.00 (2026121300)
 - **Código DEX reducido con R8** (aviso de Google Play del 2026-12-10: más de 10 MB de DEX sin
   optimizar, plazo 15-2-2027): `AndroidLinkTool=r8` en Release y reglas propias en

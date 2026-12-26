@@ -141,6 +141,32 @@ public sealed class ShellTests : PageHost
         Assert.Equal(L("Seguir: Sí"), Named<Label>(shell, "FollowLabel").Text);
     }
 
+    [Fact]
+    public async Task Los_botones_del_mapa_cambian_Seguir_y_Rumbo_y_el_menu_dice_lo_mismo()
+    {
+        var shell = OpenApp();
+        await MapReady(Map!);
+        var home = (HomePage)shell.CurrentPage;
+        var on = Application.Current!.Resources["Primary"];
+        Assert.Equal(on, Named<Border>(home, "followModeCircle").BackgroundColor);
+
+        Click(home, "followModeButton");
+        Assert.Contains("setFollow(false);", Map!.Scripts);
+        Assert.NotEqual(on, Named<Border>(home, "followModeCircle").BackgroundColor);
+        Assert.Equal(L("Seguir: No"), Named<Label>(shell, "FollowLabel").Text);
+        Assert.Equal(L("Rumbo: Sí"), Named<Label>(shell, "HeadingLabel").Text);
+
+        Click(home, "headingModeButton");
+        Assert.Contains("setHeadingUp(false);", Map.Scripts);
+        Assert.Equal(L("Rumbo: No"), SemanticProperties.GetDescription(Named<Button>(home, "headingModeButton")));
+        Assert.Equal(L("Rumbo: No"), Named<Label>(shell, "HeadingLabel").Text);
+
+        // Y al reves: desde el menu, el boton del mapa se vuelve a encender.
+        await Tap(shell, "OnActionFollow");
+        await Until(() => Map.Scripts.Contains("setFollow(true);"), "seguir encendido");
+        Assert.Equal(on, Named<Border>(home, "followModeCircle").BackgroundColor);
+    }
+
     [Theory]
     [InlineData("OnInfoMap", "Mapa")]
     [InlineData("OnInfoPlay", "Grabar")]

@@ -11,6 +11,7 @@ internal sealed class FakeDialogs : IUserDialogs
     public List<string> Shown { get; } = [];
     public Queue<bool> Confirms { get; } = new();
     public Queue<string?> Prompts { get; } = new();
+    public string? LastPromptInitialValue { get; private set; }
     /// <summary>Si esta, se llama mientras el dialogo de confirmacion esta abierto.</summary>
     public Action? DuringConfirm { get; set; }
 
@@ -31,8 +32,9 @@ internal sealed class FakeDialogs : IUserDialogs
         return Task.FromResult(Confirms.Count > 0 && Confirms.Dequeue());
     }
 
-    public Task<string?> PromptAsync(string title, string message, string accept, string cancel)
+    public Task<string?> PromptAsync(string title, string message, string accept, string cancel, string? initialValue = null)
     {
+        LastPromptInitialValue = initialValue;
         Shown.Add($"{title}|{message}");
         return Task.FromResult(Prompts.Count > 0 ? Prompts.Dequeue() : null);
     }

@@ -81,7 +81,7 @@
                     </Grid>
                     <!-- Seguir: mantiene el mapa centrado en la ubicacion en vivo -->
                     <Grid ColumnDefinitions="22,*,Auto" Padding="46,0,20,0" HeightRequest="46" ColumnSpacing="16">
-                        <Image Grid.Column="0" Source="location.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                        <Image Grid.Column="0" Source="ic_follow.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
                         <Label Grid.Column="1" x:Name="FollowLabel" VerticalOptions="Center" FontSize="15"
                                TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
                         <Image Grid.Column="2" Source="info.png" WidthRequest="18" HeightRequest="18" VerticalOptions="Center">
@@ -91,7 +91,7 @@
                     </Grid>
                     <!-- Rumbo: rota el mapa segun la brujula (heading-up). Por defecto activado. -->
                     <Grid ColumnDefinitions="22,*,Auto" Padding="46,0,20,0" HeightRequest="46" ColumnSpacing="16">
-                        <Image Grid.Column="0" Source="map.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                        <Image Grid.Column="0" Source="ic_heading.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
                         <Label Grid.Column="1" x:Name="HeadingLabel" VerticalOptions="Center" FontSize="15"
                                TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
                         <Image Grid.Column="2" Source="info.png" WidthRequest="18" HeightRequest="18" VerticalOptions="Center">

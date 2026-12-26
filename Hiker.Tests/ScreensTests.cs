@@ -107,6 +107,61 @@ public class ScreensTests : IDisposable
     }
 
     [Fact]
+    public async Task RenombrarConservaElRecorridoYLaFecha()
+    {
+        var file = await _routes.SaveRouteAsync([P(40, 0, 600), P(40.009, 15, 900)], "Ruta1");
+        var date = new DateTime(2026, 5, 1, 10, 0, 0);
+        File.SetLastWriteTime(file, date);
+        var presenter = Routes();
+        await presenter.LoadAsync();
+        RouteService.PendingRouteToLoad = "Ruta1";
+
+        _dialogs.Prompts.Enqueue("  Pico: norte ");
+        await presenter.RenameAsync(presenter.Routes[0]);
+
+        Assert.Equal("Ruta1", _dialogs.LastPromptInitialValue);
+        var route = Assert.Single(presenter.Routes);
+        Assert.Equal("Pico__norte", route.Name);   // sin lo que un fichero no admite, como al guardar
+        Assert.Equal(date, route.CreatedDate);
+        Assert.Equal(2, (await _routes.LoadRouteLocationsAsync("Pico__norte")).Count);
+        Assert.Equal("Pico__norte", RouteService.PendingRouteToLoad);
+        Assert.Single(_dialogs.Shown);
+    }
+
+    [Fact]
+    public async Task RenombrarNoPisaOtraRutaNiAdmiteUnNombreVacio()
+    {
+        await _routes.SaveRouteAsync([P(40, 0, 600)], "A");
+        await _routes.SaveRouteAsync([P(41, 0, 600), P(41.1, 5, 600)], "B");
+        var presenter = Routes();
+        await presenter.LoadAsync();
+        var a = presenter.Routes.Single(r => r.Name == "A");
+
+        foreach (var name in new[] { null, "A", "  ", "B" })   // cancelar, el mismo, vacio, repetido
+        {
+            _dialogs.Prompts.Enqueue(name);
+            await presenter.RenameAsync(a);
+        }
+
+        Assert.Equal(["A", "B"], (await _routes.GetAllRoutesAsync()).Select(r => r.routeName).Order());
+        Assert.Equal(2, (await _routes.LoadRouteLocationsAsync("B")).Count);
+        Assert.Equal(["Aviso|Escribe un nombre para la ruta.", "Aviso|Ya hay una ruta con ese nombre. Elige otro."],
+            _dialogs.Shown.Where(s => s.StartsWith("Aviso")));
+
+        _dialogs.Prompts.Enqueue("a");   // solo cambian las mayusculas
+        await presenter.RenameAsync(a);
+        Assert.Contains(presenter.Routes, r => r.Name == "a");
+    }
+
+    [Fact]
+    public async Task UnFalloAlRenombrarSeAvisa()
+    {
+        _dialogs.Prompts.Enqueue("Otra");
+        await Routes().RenameAsync(new RouteInfo { Name = "NoExiste" });
+        Assert.StartsWith("Error|No se pudo cambiar el nombre", _dialogs.Shown[^1]);
+    }
+
+    [Fact]
     public async Task UnFalloAlBorrarSeAvisa()
     {
         var presenter = new RoutesPresenter(() => _routes, p => p, _dialogs, _navigator, _picker);
